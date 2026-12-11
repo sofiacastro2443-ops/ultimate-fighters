@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>ULTIMATE FIGHTERS 3D</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#080614;color:#fff;font-family:system-ui,Arial;overflow:hidden}#app{height:100dvh;display:flex;flex-direction:column;max-width:1100px;margin:auto;padding:8px;gap:6px}h1{font-size:clamp(19px,4vw,28px);letter-spacing:3px;text-align:center;margin:0;color:#e5d7ff;text-shadow:0 0 15px #985cff}.sub{text-align:center;font-size:11px;color:#bfb2dc;margin:-5px 0 0}.hud{display:flex;gap:8px;z-index:2}.panel{flex:1;background:#1c1734dd;border:1px solid #7654a9;border-radius:10px;padding:6px 9px;font-size:clamp(10px,2.5vw,14px);font-weight:800}.bar{height:9px;background:#443958;border-radius:8px;overflow:hidden;margin:4px 0}.fill{height:100%;width:100%;background:linear-gradient(90deg,#8c35ff,#dfb7ff)}#p2 .fill{background:linear-gradient(90deg,#e69b22,#fff2a4)}small{font-size:10px;color:#d7cde9}#view{position:relative;flex:1;min-height:180px;border:2px solid #7351a7;border-radius:13px;overflow:hidden;background:radial-gradient(ellipse at center,#30205d,#090716 75%)}canvas{display:block;width:100%;height:100%;touch-action:none}#message{text-align:center;color:#ffe7a6;font-weight:800;font-size:13px;min-height:18px}.controls{display:flex;justify-content:space-between;gap:8px;align-items:center}.group{display:flex;gap:5px;flex-wrap:wrap}button{background:#2d2248;color:#fff;border:1px solid #9b78d0;border-radius:11px;padding:11px 12px;font-weight:800;font-size:clamp(11px,2.6vw,14px);touch-action:none;user-select:none}button:active{background:#7850b4;transform:scale(.96)}.move button{min-width:48px}.info{text-align:center;font-size:10px;color:#bfb4d1;margin:0 0 2px}@media(max-width:480px){#app{padding:5px;gap:5px}.panel{padding:5px}.controls{gap:4px}.group{gap:4px}button{padding:10px 9px}}
+#startScreen{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:22px;background:radial-gradient(ellipse at 50% 65%,#38206dcc,#080614f5 72%);gap:14px}
+#startScreen h2{font-size:clamp(30px,8vw,58px);line-height:1.05;margin:0;color:#f1ddff;text-shadow:0 0 12px #9b54ff,0 0 30px #6d2cff;letter-spacing:3px}
+#startScreen p{max-width:330px;color:#e4d9f7;font-weight:650}
+#startScreen button{font-size:20px;padding:14px 38px;background:linear-gradient(120deg,#5725a6,#a044e8);border:2px solid #d8baff;box-shadow:0 0 22px #8e45d9}
+#startScreen .fighters{font-size:clamp(17px,4vw,24px);font-weight:900;text-shadow:0 0 12px #9d62ff}
+.hidden{display:none!important}
+</style></head><body>
+<div id="startScreen"><h2>ULTIMATE<br>FIGHTERS</h2><div class="fighters">🌌 VACÍO SUPREMO <span style="color:#ffd56d">VS</span> ✨ ÁNGEL DE LUZ</div><p>La batalla por la Dimensión Suprema está por comenzar.</p><button id="playBtn">⚔️ JUGAR</button><small>Prototipo 3D · Tocá JUGAR para comenzar</small></div>
+<main id="app"><h1>ULTIMATE FIGHTERS</h1><div class="sub">PROTOTIPO 3D · DIMENSIÓN SUPREMA</div>
+<div class="hud"><div class="panel">VACÍO SUPREMO <span id="hp1txt">100</span>%<div class="bar"><div class="fill" id="hp1"></div></div><small>Energía: <span id="en1">0</span>%</small></div><div class="panel" id="p2">ÁNGEL DE LUZ <span id="hp2txt">100</span>%<div class="bar"><div class="fill" id="hp2"></div></div><small>Energía: <span id="en2">0</span>%</small></div></div>
+<div id="view"><canvas id="game"></canvas></div><div id="message">¡Prepárate para luchar!</div>
+<div class="controls"><div class="group move"><button data-act="left">◀</button><button data-act="right">▶</button><button data-act="jump">⬆</button></div><div class="group"><button data-act="hit">GOLPE</button><button data-act="special">PODER</button><button data-act="transform">TRANSFORMAR</button></div></div><p class="info">PC: A/D mover · W saltar · J golpe · K poder · L transformar · R reiniciar. En celular mantené ◀/▶ para moverte; acercate y tocá GOLPE. PODER necesita energía.</p></main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.149.0/three.min.js"></script>
+<script>
+if (!window.THREE) { document.body.innerHTML = '<div style="color:white;background:#100b20;min-height:100vh;padding:28px;font:18px Arial;text-align:center"><h2>No se pudieron cargar los personajes 3D</h2><p>Revisá tu conexión a internet y abrí el archivo con Chrome.</p></div>'; throw new Error("Three.js no disponible"); }
+const canvas=document.querySelector('#game'),view=document.querySelector('#view');
+let renderer;try{renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});}catch(err){document.querySelector('#view').innerHTML='<div style="padding:24px;text-align:center;color:white">Tu navegador no pudo iniciar los gráficos 3D. Probá abrirlo con Chrome y activar la aceleración gráfica.</div>';throw err;}renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+const scene=new THREE.Scene();scene.fog=new THREE.Fog(0x100b28,18,38);
+const camera=new THREE.PerspectiveCamera(38,1,.1,100);camera.position.set(0,7.6,19);camera.lookAt(0,2,0);
+scene.add(new THREE.HemisphereLight(0xb9a9ff,0x21102f,2));const sun=new THREE.DirectionalLight(0xffffff,2.4);sun.position.set(-5,12,8);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
+const purple=new THREE.PointLight(0x853cff,30,18);purple.position.set(-7,4,0);scene.add(purple);const gold=new THREE.PointLight(0xffc64d,28,18);gold.position.set(7,4,0);scene.add(gold);
+const mat=(color,metalness=.25,roughness=.38,emissive=0)=>new THREE.MeshStandardMaterial({color,metalness,roughness,emissive,emissiveIntensity:emissive?1.3:0});
+const floorMat=mat(0x17112c,.6,.45);const floor=new THREE.Mesh(new THREE.CylinderGeometry(10,10,.35,64),floorMat);floor.position.y=-.2;floor.receiveShadow=true;scene.add(floor);
+const ring=new THREE.Mesh(new THREE.TorusGeometry(8.7,.07,10,100),new THREE.MeshBasicMaterial({color:0x9d62ff}));ring.rotation.x=Math.PI/2;ring.position.y=.02;scene.add(ring);
+const inner=new THREE.Mesh(new THREE.TorusGeometry(4.2,.035,8,80),new THREE.MeshBasicMaterial({color:0xffd66c}));inner.rotation.x=Math.PI/2;inner.position.y=.015;scene.add(inner);
+// escenario cósmico y pilares
+const starGeo=new THREE.BufferGeometry(),pts=[];for(let i=0;i<500;i++){let x=(Math.random()-.5)*55,y=Math.random()*22,z=-12-Math.random()*12;pts.push(x,y,z)}starGeo.setAttribute('position',new THREE.Float32BufferAttribute(pts,3));scene.add(new THREE.Points(starGeo,new THREE.PointsMaterial({color:0xcbbaff,size:.07})));
+for(let s of [-1,1]){for(let i=0;i<3;i++){let p=new THREE.Mesh(new THREE.CylinderGeometry(.18,.35,4+i*.6,8),mat(s<0?0x49306f:0x80602a,.65));p.position.set(s*(8+i*.7),2,-3-i*2);p.castShadow=true;scene.add(p)}}
+const portal=new THREE.Mesh(new THREE.TorusGeometry(1.8,.16,12,64),new THREE.MeshBasicMaterial({color:0x5d32b2}));portal.position.set(0,4,-8);scene.add(portal);const core=new THREE.Mesh(new THREE.SphereGeometry(1.35,24,16),new THREE.MeshBasicMaterial({color:0x090414}));core.position.set(0,4,-8);scene.add(core);
+function limb(parent,a,b,r1,r2,material){let d=new THREE.Vector3().subVectors(b,a),m=new THREE.Mesh(new THREE.CylinderGeometry(r2,r1,d.length(),10),material);m.position.copy(a).add(b).multiplyScalar(.5);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());m.castShadow=true;parent.add(m);return m}
+function orb(parent,pos,scale,material){let m=new THREE.Mesh(new THREE.SphereGeometry(1,16,12),material);m.position.set(...pos);m.scale.set(...scale);m.castShadow=true;parent.add(m);return m}
+function makeFighter(kind,x){let g=new THREE.Group();scene.add(g);g.position.set(x,0,0);let isVoid=kind==='void';let armor=mat(isVoid?0x35116e:0xc58b20,.72,.25,isVoid?0x5c19b9:0x9d6811),bright=mat(isVoid?0xc58aff:0xffed9a,.55,.2,isVoid?0x9b45ff:0xffcf46),dark=mat(isVoid?0x10091e:0x5c3b12,.35,.5),skin=mat(isVoid?0x5d3a86:0xffd98a,.2,.45),glow=new THREE.MeshBasicMaterial({color:isVoid?0xd5a5ff:0xfff0a4});
+let body=new THREE.Group();g.add(body);orb(body,[0,1.65,0],[.53,.68,.32],armor);orb(body,[0,1.68,.29],[.29,.33,.08],bright);orb(body,[0,2.55,0],[.38,.42,.34],dark);orb(body,[0,2.58,.29],[.28,.22,.1],armor);orb(body,[0,2.57,.385],[.22,.07,.035],glow);orb(body,[0,2.94,0],[.13,.23,.13],bright);
+// brazos y piernas articulados
+let parts={arms:[],legs:[],body,glow};for(let s of [-1,1]){let arm=new THREE.Group();arm.position.set(s*.55,2.05,0);body.add(arm);limb(arm,new THREE.Vector3(0,0,0),new THREE.Vector3(s*.12,-.55,0),.18,.13,armor);orb(arm,[s*.12,-.58,.02],[.17,.17,.17],bright);limb(arm,new THREE.Vector3(s*.12,-.58,0),new THREE.Vector3(s*.16,-1.02,.05),.13,.11,skin);orb(arm,[s*.16,-1.06,.1],[.17,.17,.16],dark);parts.arms.push(arm);
+let leg=new THREE.Group();leg.position.set(s*.25,1.12,0);body.add(leg);limb(leg,new THREE.Vector3(0,0,0),new THREE.Vector3(s*.05,-.55,0),.2,.15,armor);limb(leg,new THREE.Vector3(s*.05,-.55,0),new THREE.Vector3(s*.1,-1.05,.12),.15,.12,dark);orb(leg,[s*.1,-1.08,.2],[.23,.13,.34],bright);parts.legs.push(leg)}
+if(!isVoid){for(let s of [-1,1]){let wing=new THREE.Group();wing.position.set(s*.36,2.25,-.08);body.add(wing);for(let i=0;i<4;i++){let feather=orb(wing,[s*(.28+i*.16),.12+i*.12,-.03],[.19,.48-i*.06,.07],bright);feather.rotation.z=-s*(.45+i*.15)}parts.wing=wing}}
+else{let cape=orb(body,[0,1.45,-.38],[.52,.95,.12],dark);cape.rotation.x=-.12;}
+// corona
+let halo=new THREE.Mesh(new THREE.TorusGeometry(.43,.045,8,40),glow);halo.position.set(0,3.18,0);halo.rotation.x=Math.PI/2;body.add(halo);parts.halo=halo;
+return {g,body,parts,kind,x,hp:100,en:0,vy:0,onGround:true,attack:0,special:0,trans:false,hitCD:0,walk:0,face:isVoid?1:-1};}
+let a,b;function reset(){if(a)scene.remove(a.g);if(b)scene.remove(b.g);a=makeFighter('void',-3.3);b=makeFighter('light',3.3);a.face=1;b.face=-1;a.g.rotation.y=Math.PI/2;b.g.rotation.y=-Math.PI/2;ended=false;msg('¡A luchar! Llená la energía para transformarte.');updateHud()}
+const keys={};let message=document.querySelector('#message');function msg(t){message.textContent=t}function updateHud(){for(let [f,n] of [[a,1],[b,2]]){document.querySelector('#hp'+n).style.width=f.hp+'%';document.querySelector('#hp'+n+'txt').textContent=Math.ceil(f.hp);document.querySelector('#en'+n).textContent=Math.floor(f.en)}}
+function act(f,what){if(ended)return;if(what==='jump'&&f.onGround){f.vy=7.8;f.onGround=false}if(what==='hit'&&f.attack<=0)f.attack=.28;if(what==='special'&&f.special<=0&&f.en>=25){f.en-=25;f.special=.65;let enemy=f===a?b:a;if(Math.abs(enemy.g.position.x-f.g.position.x)<9){enemy.hp=Math.max(0,enemy.hp-13);enemy.en=Math.min(100,enemy.en+12);enemy.hitCD=.22;msg('¡PODER ESPECIAL!')}else{msg('Acercate para alcanzar al rival')}}if(what==='transform'&&f.en>=100&&!f.trans){f.trans=true;f.en=0;f.parts.halo.scale.setScalar(1.8);msg(f===a?'¡DIOS DEL VACÍO!':'¡DIOS SOLAR!')}}
+function updateF(f,enemy,dt,player){let dir=0;if(player){if(keys.left)dir=-1;if(keys.right)dir=1}else{let dx=enemy.g.position.x-f.g.position.x;if(Math.abs(dx)>2.2)dir=Math.sign(dx);if(Math.random()<.012)act(f,Math.random()<.72?'hit':'special');if(Math.abs(dx)<2.4&&Math.random()<.025)act(f,'hit')}
+if(f.hitCD>0)f.hitCD-=dt;if(f.attack>0)f.attack-=dt;if(f.special>0)f.special-=dt;f.walk+=dt*(dir?9:3);f.face=Math.sign(enemy.g.position.x-f.g.position.x)||f.face;f.g.rotation.y=f.face>0?Math.PI/2:-Math.PI/2;
+if(dir){f.g.position.x+=dir*4.3*dt;f.g.position.x=THREE.MathUtils.clamp(f.g.position.x,-7.4,7.4)}f.vy-=18*dt;f.g.position.y+=f.vy*dt;if(f.g.position.y<=0){f.g.position.y=0;f.vy=0;f.onGround=true}
+const moving=dir!==0, phase=f.walk;
+const swing=Math.sin(phase)*(moving?.72:.08);
+f.parts.legs[0].rotation.x=swing+(f.g.position.y>0.05?-.45:0);
+f.parts.legs[1].rotation.x=-swing+(f.g.position.y>0.05?.45:0);
+f.parts.arms[0].rotation.x=-swing*.48+Math.sin(performance.now()*.002)*.035;
+f.parts.arms[1].rotation.x=swing*.48;
+f.parts.arms[0].rotation.z=0;
+if(f.attack>0){
+  const punch=Math.sin(Math.min(1,(.28-f.attack)/.28)*Math.PI);
+  f.parts.arms[1].rotation.x=-2.25*punch;
+  f.parts.arms[1].rotation.z=-.18;
+  f.parts.body.rotation.x=-.22*punch;
+  f.parts.body.rotation.z=-.10*punch;
+  if(f.attack>.2&&Math.abs(enemy.g.position.x-f.g.position.x)<2.8&&f.hitCD<=0){enemy.hp=Math.max(0,enemy.hp-(f.trans?10:6));enemy.en=Math.min(100,enemy.en+9);f.en=Math.min(100,f.en+12);enemy.hitCD=.3;f.hitCD=.3;msg('¡IMPACTO!')}
+}else{
+  f.parts.arms[1].rotation.x= moving?swing*.48:Math.sin(performance.now()*.0022)*.045;
+  f.parts.arms[1].rotation.z=0;
+  f.parts.body.rotation.x=0;
+  f.parts.body.rotation.z=moving?Math.sin(phase*2)*.045:Math.sin(performance.now()*.0018)*.018;
+}
+f.parts.body.position.y=Math.sin(phase*2)*.035+(f.g.position.y>0.05?.08:0);
+if(f.parts.wing){f.parts.wing.rotation.z=Math.sin(performance.now()*.004)*.2;f.parts.wing.rotation.x=Math.sin(performance.now()*.003)*.08}
+if(f.trans){f.parts.halo.rotation.z+=dt*2;f.parts.body.scale.setScalar(1.08+Math.sin(performance.now()*.008)*.025)}
+}
+function resize(){let w=view.clientWidth,h=view.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=w<550?46:38;camera.updateProjectionMatrix()}new ResizeObserver(resize).observe(view);resize();
+let started=false;document.querySelector('#playBtn').addEventListener('click',()=>{started=true;document.querySelector('#startScreen').classList.add('hidden');msg('¡A luchar! Acercate al rival y atacá.');});
+let last=0;function loop(t){let dt=Math.min((t-last)/1000||0,.035);last=t;if(started&&!ended){updateF(a,b,dt,true);updateF(b,a,dt,false);if(a.hp<=0||b.hp<=0){ended=true;msg(a.hp<=0?'¡ÁNGEL DE LUZ GANA!':'¡VACÍO SUPREMO GANA!')}updateHud()}portal.rotation.z+=dt*.35;ring.rotation.z+=dt*.08;renderer.render(scene,camera);requestAnimationFrame(loop)}
+window.addEventListener('keydown',e=>{let map={a:'left',d:'right',w:'jump',j:'hit',k:'special',l:'transform',r:'reset'};let v=map[e.key.toLowerCase()];if(v==='reset'){reset();started=true;document.querySelector('#startScreen').classList.add('hidden');}else if(v&&started){keys[v]=true;if(['jump','hit','special','transform'].includes(v))act(a,v)}});window.addEventListener('keyup',e=>{let map={a:'left',d:'right'};let v=map[e.key.toLowerCase()];if(v)keys[v]=false});document.querySelectorAll('[data-act]').forEach(btn=>{let v=btn.dataset.act;const isMove=v==='left'||v==='right';const down=e=>{e.preventDefault();if(isMove){keys[v]=true;try{btn.setPointerCapture(e.pointerId)}catch(_){}}else if(started)act(a,v)};const up=e=>{if(isMove)keys[v]=false};btn.addEventListener('pointerdown',down);btn.addEventListener('pointerup',up);btn.addEventListener('pointercancel',up);btn.addEventListener('lostpointercapture',up);btn.addEventListener('contextmenu',e=>e.preventDefault())});reset();requestAnimationFrame(loop);
+</script></body></html>
